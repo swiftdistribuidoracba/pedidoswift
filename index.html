@@ -76,6 +76,9 @@ main{max-width:34rem; margin:0 auto; padding:1.75rem 1.25rem 9rem}
 .tag.caja{color:var(--muted); background:var(--active)}
 .tag.cong{color:var(--ice); background:var(--ice-bg)}
 .tag.black{color:var(--gold); background:var(--gold-bg)}
+.tag.sinstock{color:#fff; background:#8a8a8a}
+.price s{opacity:.55}
+li.sinstock .foto{filter:grayscale(1); opacity:.6}
 .stepper{display:flex; align-items:center; gap:.15rem; flex-shrink:0}
 .stepper button{width:2.35rem; height:2.35rem; border-radius:50%; border:1.5px solid var(--line);
   background:var(--surface); color:var(--ink); font-size:1.25rem; line-height:1; cursor:pointer; font-family:inherit}
@@ -223,6 +226,9 @@ const PRODUCTS = [
  ["Vacío",16000,"strip"]
 ].map(([name,price,icon,cong]) => ({name,price,icon,cong:!!cong}));
 const fotoDe = p => PHOTOS[p.name] || "data:image/svg+xml," + encodeURIComponent(ICONS[p.icon].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" style="color:#B23A26;background:#F4EDE4" '));
+// Cortes sin stock: precio tachado y no se pueden pedir
+const SIN_STOCK = ["Asado 5 Costillas Black"];
+const precioHTML = p => SIN_STOCK.includes(p.name) ? `<s>${money(p.price)}</s><small> x kg</small>` : `${money(p.price)}<small> x kg</small>`;
 const CUTS = PRODUCTS.map(p => p.name);
 const BY = Object.fromEntries(PRODUCTS.map(p => [p.name,p]));
 const qty = Object.fromEntries(CUTS.map(c => [c, 0]));
@@ -238,10 +244,11 @@ PRODUCTS.forEach(p => {
     <img class="foto" src="${fotoDe(p)}" alt="${cut}" loading="lazy">
     <span class="info">
       <span class="name"><img class="sello" src="${SELLO}" alt="Swift Black">${cut}</span>
-      <span class="meta"><span class="price" data-cut="${cut}">${money(p.price)}<small> x kg</small></span>
+      <span class="meta"><span class="price" data-cut="${cut}">${precioHTML(p)}</span>
         <span class="tag caja">Caja x ${["Bife Ancho","Bife Angosto","Molleja"].includes(cut) ? 10 : 20} kg</span>
         ${p.cong ? '<span class="tag cong">Congelado</span>' : ''}
-        ${black ? '<span class="tag black">Black</span>' : ''}</span>
+        ${black ? '<span class="tag black">Black</span>' : ''}
+        ${SIN_STOCK.includes(cut) ? '<span class="tag sinstock">Sin stock</span>' : ''}</span>
     </span>
     <span class="stepper">
       <button class="minus" aria-label="Quitar una caja de ${cut}" disabled>−</button>
@@ -249,6 +256,7 @@ PRODUCTS.forEach(p => {
       <button class="plus" aria-label="Agregar una caja de ${cut}">+</button>
     </span>`;
   const [minus, plus] = li.querySelectorAll("button");
+  if (SIN_STOCK.includes(cut)) { plus.disabled = true; li.classList.add("sinstock"); }
   const out = li.querySelector(".qty");
   const update = d => {
     qty[cut] = Math.max(0, qty[cut] + d);
@@ -273,17 +281,18 @@ function abrirZoom(p){
   z.querySelector(".z-img").src = fotoDe(p);
   z.querySelector(".z-img").alt = p.name;
   z.querySelector(".z-name").textContent = p.name;
-  z.querySelector(".z-price").innerHTML = `${money(p.price)}<small> x kg</small>`;
-  z.querySelector(".z-tag").textContent = p.cong ? "Congelado" : "";
+  z.querySelector(".z-price").innerHTML = precioHTML(p);
+  z.querySelector(".z-tag").textContent = SIN_STOCK.includes(p.name) ? "Sin stock" : (p.cong ? "Congelado" : "");
   z.dataset.cut = p.name;
   pintarZoom();
   z.hidden = false;
-  z.querySelector(".z-plus").focus();
+  z.querySelector(".z-ok").focus();
 }
 function pintarZoom(){
   const z = document.getElementById("zoom"), c = z.dataset.cut;
   z.querySelector(".z-qty").textContent = qty[c];
   z.querySelector(".z-minus").disabled = qty[c] === 0;
+  z.querySelector(".z-plus").disabled = SIN_STOCK.includes(c);
 }
 function cerrarZoom(){ document.getElementById("zoom").hidden = true; }
 (() => {
@@ -333,7 +342,7 @@ fetch(PRECIOS_CSV, {cache: "no-store"}).then(r => r.ok ? r.text() : Promise.reje
     if (!n) return;
     p.price = n;
     const el = list.querySelector(`.price[data-cut="${CSS.escape(p.name)}"]`);
-    if (el) el.innerHTML = `${money(n)}<small> x kg</small>`;
+    if (el) el.innerHTML = precioHTML(p);
   });
 }).catch(() => {});
 
