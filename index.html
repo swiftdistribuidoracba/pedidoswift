@@ -245,7 +245,7 @@ PRODUCTS.forEach(p => {
     <span class="info">
       <span class="name"><img class="sello" src="${SELLO}" alt="Swift Black">${cut}</span>
       <span class="meta"><span class="price" data-cut="${cut}">${precioHTML(p)}</span>
-        <span class="tag caja">Caja x ${["Bife Ancho","Bife Angosto","Molleja"].includes(cut) ? 10 : 20} kg</span>
+        <span class="tag caja">Caja x ${["Molleja"].includes(cut) ? 10 : 20} kg</span>
         ${p.cong ? '<span class="tag cong">Congelado</span>' : ''}
         ${black ? '<span class="tag black">Black</span>' : ''}
         ${SIN_STOCK.includes(cut) ? '<span class="tag sinstock">Sin stock</span>' : ''}</span>
