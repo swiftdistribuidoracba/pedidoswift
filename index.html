@@ -227,7 +227,7 @@ const PRODUCTS = [
 ].map(([name,price,icon,cong]) => ({name,price,icon,cong:!!cong}));
 const fotoDe = p => PHOTOS[p.name] || "data:image/svg+xml," + encodeURIComponent(ICONS[p.icon].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" style="color:#B23A26;background:#F4EDE4" '));
 // Cortes sin stock: precio tachado y no se pueden pedir
-const SIN_STOCK = ["Asado 5 Costillas Black"];
+const SIN_STOCK = ["Asado 5 Costillas Black", "Peceto"];
 const precioHTML = p => SIN_STOCK.includes(p.name) ? `<s>${money(p.price)}</s><small> x kg</small>` : `${money(p.price)}<small> x kg</small>`;
 const CUTS = PRODUCTS.map(p => p.name);
 const BY = Object.fromEntries(PRODUCTS.map(p => [p.name,p]));
